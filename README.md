@@ -6,16 +6,32 @@ Watch a live Twitch channel with translated speech and draggable subtitles. The 
 
 ## Before you start
 
-- Windows, Chrome, an NVIDIA GPU with CUDA, Git, [uv](https://github.com/astral-sh/uv) and FFmpeg on PATH. The project pins Python 3.11 and installs Streamlink. Install Node.js for the player tests.
+- Windows, Chrome, an NVIDIA GPU with CUDA, Git and FFmpeg on PATH. Use [uv](https://github.com/astral-sh/uv) or Python 3.11 with pip. Install Node.js for player tests.
 - An OpenAI-compatible translation endpoint and your own API key. The backend sends recognized text and translation context to the configured provider.
 - A separately operated HTTP service compatible with [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice). Download the TTS weights and run the service yourself. The weights alone do not provide the API. The client uses `GET /health`, `POST /v1/synthesize` and, for voice registration, `POST /v1/voices`. See [the adapter](backend/tts_worker.py) for payloads. The service receives translated text and, when cloning, voice samples.
 
 ## Quick start
 
-Open PowerShell in the repository root. On first setup:
+Open PowerShell in the repository root. Choose one installation method. Both include the model export dependencies (`denoise-build`). Model weights are downloaded separately.
+
+### uv (recommended)
 
 ```powershell
-uv sync --locked
+uv sync --locked --extra denoise-build
+```
+
+### pip
+
+Use the pinned dependencies in [requirements.txt](requirements.txt). Git is required to install fast-dpdfnet.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Configure and run with either method
+
+```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
@@ -23,10 +39,10 @@ notepad .env
 Set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL` for your provider. Set `OMNIVOICE_API_URL` to the external service (default `http://127.0.0.1:8080`). Keep the backend on `127.0.0.1:8765` for the extension. Keep your key in the local `.env` only.
 
 ```powershell
-uv run --locked twitch-ai-translator
+.\.venv\Scripts\python.exe -m backend.main
 ```
 
-The previous command `twitch-live-dub` remains available. The first launch needs network access for [Silero VAD](https://github.com/snakers4/silero-vad) and [Faster-Whisper large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo). Check [backend health](http://127.0.0.1:8765/health). Expect `ok`, `whisper`, `vad` and `omnivoice` to be true. If only `omnivoice` is false, check the TTS URL and service. This check does not validate the LLM key.
+With uv, the activated environment also provides `twitch-ai-translator` and `twitch-live-dub`. The first launch needs network access for [Silero VAD](https://github.com/snakers4/silero-vad) and [Faster-Whisper large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo). Check [backend health](http://127.0.0.1:8765/health). Expect `ok`, `whisper`, `vad` and `omnivoice` to be true. If only `omnivoice` is false, check the TTS URL and service. This check does not validate the LLM key.
 
 ## Load Chrome extension
 
@@ -105,14 +121,14 @@ If throughput remains below 0.90 seconds of content per second, lag can grow.
 Network stalls can still cause buffering. Inspect the console for
 `[TLD] waiting` with the current playback time, buffered duration and AI progress.
 
-Run `node --test tests/sync.test.cjs` and `uv run --locked python -m unittest discover -s tests`
+Run `node --test tests/sync.test.cjs` and `.\.venv\Scripts\python.exe -m unittest discover -s tests`
 for offline checks. The media test uses FFmpeg with libx264. On a live channel,
 check first-phrase timing, long speech, silence, switching channels, manual
 pause/resume, real-time chat, and returning to the native player.
 
 ## Experimental speaker labels
 
-Install or verify the local model files with `uv run --locked --extra denoise-build python -m backend.download_diarization`.
+Install or verify the local model files with `.\.venv\Scripts\python.exe -m backend.download_diarization`.
 They are stored under `temp/nemotron` (or the configured temporary directory).
 The default multi-speaker engine uses the [community INT8 ONNX export](https://huggingface.co/NealCaren/Nemotron-3-Diarization-ONNX)
 of NVIDIA Nemotron 3, [WeSpeaker](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM)

@@ -6,16 +6,32 @@
 
 ## Что понадобится
 
-- Windows, Chrome, видеокарта NVIDIA с CUDA, Git, [uv](https://github.com/astral-sh/uv) и FFmpeg в PATH. Проект использует Python 3.11 и устанавливает Streamlink. Для тестов плеера нужен Node.js.
+- Windows, Chrome, видеокарта NVIDIA с CUDA, Git и FFmpeg в PATH. Для установки выберите [uv](https://github.com/astral-sh/uv) или Python 3.11 с pip. Для тестов плеера нужен Node.js.
 - Совместимый с OpenAI сервис перевода и собственный API-ключ. Сервер отправляет провайдеру распознанный текст и контекст перевода.
 - Отдельный HTTP-сервис [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice). Скачайте веса TTS и самостоятельно запустите совместимый сервер. Одних весов недостаточно. Клиент использует `GET /health`, `POST /v1/synthesize` и для регистрации голосов `POST /v1/voices`. Формат запросов приведён в [адаптере](backend/tts_worker.py). Сервис получает переведённый текст, а при клонировании ещё и образцы голоса.
 
 ## Быстрый запуск
 
-Откройте PowerShell в корне проекта. При первой установке выполните:
+Откройте PowerShell в корне проекта. Выберите один способ установки. Оба варианта включают зависимости для экспорта моделей (`denoise-build`). Веса моделей скачиваются отдельно.
+
+### uv (рекомендуется)
 
 ```powershell
-uv sync --locked
+uv sync --locked --extra denoise-build
+```
+
+### pip
+
+Используйте [requirements.txt](requirements.txt) с зафиксированными версиями зависимостей. Для установки fast-dpdfnet нужен Git.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Настройка и запуск для обоих вариантов
+
+```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
@@ -23,10 +39,10 @@ notepad .env
 Укажите в `.env` значения `LLM_API_KEY`, `LLM_BASE_URL` и `LLM_MODEL` своего провайдера. Задайте адрес сервера озвучки в `OMNIVOICE_API_URL` (по умолчанию `http://127.0.0.1:8080`). Для расширения оставьте адрес переводчика `127.0.0.1:8765`. Храните ключ только в локальном `.env`.
 
 ```powershell
-uv run --locked twitch-ai-translator
+.\.venv\Scripts\python.exe -m backend.main
 ```
 
-Старая команда `twitch-live-dub` тоже работает. При первом запуске нужен интернет для загрузки [Silero VAD](https://github.com/snakers4/silero-vad) и [Faster-Whisper large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo). На [странице состояния](http://127.0.0.1:8765/health) проверьте, что `ok`, `whisper`, `vad` и `omnivoice` равны `true`. Если только `omnivoice` равен `false`, проверьте адрес и доступность сервера озвучки. Ключ LLM проверяется только при запросе перевода.
+При установке через uv также доступны команды `twitch-ai-translator` и `twitch-live-dub` в активированном окружении. При первом запуске нужен интернет для загрузки [Silero VAD](https://github.com/snakers4/silero-vad) и [Faster-Whisper large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo). На [странице состояния](http://127.0.0.1:8765/health) проверьте, что `ok`, `whisper`, `vad` и `omnivoice` равны `true`. Если только `omnivoice` равен `false`, проверьте адрес и доступность сервера озвучки. Ключ LLM проверяется только при запросе перевода.
 
 ## Установка расширения Chrome
 
@@ -61,14 +77,14 @@ Streamlink выбирает `best`. Нужен поток H.264/AAC. FFmpeg уп
 
 ```powershell
 node --test tests/sync.test.cjs
-uv run --locked python -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
 Для медиатеста нужен FFmpeg с libx264. На прямом эфире проверьте первую фразу, длинные реплики, тишину, смену канала, паузу, чат и возврат к штатному плееру.
 
 ## Разделение дикторов (экспериментально)
 
-Загрузите и проверьте модели командой `uv run --locked --extra denoise-build python -m backend.download_diarization`. Они сохраняются в `temp/nemotron` или в заданной временной папке. Для обработки на CPU используются [Nemotron 3 INT8 ONNX](https://huggingface.co/NealCaren/Nemotron-3-Diarization-ONNX), [WeSpeaker](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM) и [YAMNet](https://huggingface.co/mydubber-org/yamnet-onnx). Установщик собирает [fast-dpdfnet](https://github.com/suyash-singh101/fast-dpdfnet) из [контрольной точки Ceva](https://huggingface.co/Ceva-IP/DPDFNet/tree/3b0a4ee55df845f6afd6be7e3253cdf5dbcfe634/onnx) с проверкой хеша. Дополнение denoise-build нужно только для первого экспорта.
+Загрузите и проверьте модели командой `.\.venv\Scripts\python.exe -m backend.download_diarization`. Они сохраняются в `temp/nemotron` или в заданной временной папке. Для обработки на CPU используются [Nemotron 3 INT8 ONNX](https://huggingface.co/NealCaren/Nemotron-3-Diarization-ONNX), [WeSpeaker](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM) и [YAMNet](https://huggingface.co/mydubber-org/yamnet-onnx). Установщик собирает [fast-dpdfnet](https://github.com/suyash-singh101/fast-dpdfnet) из [контрольной точки Ceva](https://huggingface.co/Ceva-IP/DPDFNet/tree/3b0a4ee55df845f6afd6be7e3253cdf5dbcfe634/onnx) с проверкой хеша. Дополнение denoise-build нужно только для первого экспорта.
 
 Выберите **Несколько**. Автоматический режим допускает до восьми участников с Nemotron. Ручной предел ограничивает число назначаемых голосов. При неопределённости используется стандартный голос. Nemotron пересчитывает окно в 10, 20 или 30 секунд при поступлении фразы. После переподключения история сбрасывается, номера могут меняться.
 
