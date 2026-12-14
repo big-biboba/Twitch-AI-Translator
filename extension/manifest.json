@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Twitch-AI-Translator",
+  "version": "2.0.0",
+  "description": "Real-time AI dubbing for Twitch with buffered playback and subtitles",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.twitch.tv/*",
+    "ws://localhost:8765/*",
+    "ws://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.twitch.tv/*"],
+      "js": ["player.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Twitch-AI-Translator — панель в плеере Twitch",
+    "default_popup": "popup.html"
+  }
+}
+

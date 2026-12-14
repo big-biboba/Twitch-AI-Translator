@@ -1,0 +1,36 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets & runtime
+.env
+temp/*
+!temp/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+
+# Local configuration and generated media
+.env.*
+!.env.example
+*.wav
+*.mp3
+*.mp4
+*.onnx
+*.safetensors
+*.pt
+*.pth
+models/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

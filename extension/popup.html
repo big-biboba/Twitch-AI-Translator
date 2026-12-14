@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Twitch-AI-Translator</title>
+<link rel="stylesheet" href="popup.css">
+<header><div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" stroke="white" stroke-width="2.6" stroke-linecap="round"><path d="M3 11v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg></div>
+<strong>Twitch-AI-Translator</strong><small id="connection">Проверка…</small></header>
+<nav><button id="generalTab">Настройки</button><button id="voicesTab">Голоса</button></nav>
+<main id="general">
+<section><label class="heading">Язык перевода<select id="targetLanguage"></select></label>
+<small>Исходный язык определяется автоматически. При смене языка озвучка возобновится, когда до плеера дойдёт новый перевод.</small></section>
+<section><h3>Распознавание речи</h3>
+<div class="switcher"><button id="single">Один спикер</button><button id="multi">Несколько</button></div>
+</section>
+<details id="diarization" hidden open><summary>Диаризация</summary>
+<label>Максимум спикеров<select id="count"></select></label>
+<label>Окно анализа<select id="window"><option value="10">10 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option></select></label>
+<label>Сверять голоса<input id="verify" type="checkbox"></label>
+<label>Фильтровать наложения<input id="filterOverlap" type="checkbox"></label>
+<small>Изменения перезапускают анализ голосов. Закреплённые образцы сохраняются.</small>
+</details>
+<section>
+<label class="heading">Субтитры<input type="checkbox" id="enabled"></label>
+<div id="preview"><span id="sample">Привет, как дела?</span></div>
+<label>Шрифт<select id="font"><option>Arial</option><option>Segoe UI</option><option>Verdana</option><option>Georgia</option><option>Trebuchet MS</option><option>Tahoma</option><option>Impact</option><option>Courier New</option><option>system-ui</option></select><input type="color" id="color" title="Цвет текста"></label>
+<label>Размер<input type="range" id="size" min="12" max="60"><output id="sizeVal"></output></label>
+<label>Обводка<input type="range" id="stroke" min="0" max="6" step=".5"><output id="strokeVal"></output><input type="color" id="strokeColor" title="Цвет обводки"></label>
+<label>Фон<input type="range" id="background" min="0" max="100"><output id="backgroundVal"></output><input type="color" id="bgColor" title="Цвет фона"></label>
+<label>Показывать оригинал<input type="checkbox" id="original"></label>
+<footer>Перетащите текст мышью<button id="center">Сбросить позицию</button></footer>
+</section>
+<details><summary>Буфер и синхронизация</summary>
+<label>Буфер<input type="range" id="targetDelay" min="20" max="60" step="1"><output id="targetDelayVal"></output></label>
+<label>Сдвиг<input type="range" id="offsetCalibration" min="-2" max="2" step=".1"><output id="offsetCalibrationVal"></output></label>
+<small>Буфер применяется при следующем запуске.</small></details>
+</main>
+<main id="voices" hidden>
+<div id="speakerHeader"></div><div id="profiles"></div>
+<details open><summary>Библиотека голосов</summary>
+<label><select id="library"></select><button id="refresh" title="Обновить список">↻</button><button id="remove">Удалить</button></label>
+<input id="name" placeholder="Название голоса" maxlength="60">
+<input type="file" id="file" accept="audio/*,video/*">
+<small>До 20 МБ, первые 30 секунд. Используйте голоса с разрешения владельца.</small>
+<button id="upload">Добавить голос</button>
+</details>
+<div role="status" id="message"></div></main>
+<script src="popup.js"></script></html>
